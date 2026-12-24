@@ -24,7 +24,7 @@ LABELS = {
     "AI_contribution_type": {
         "Implementation": "",
         "Support": 'includes "ChatGPT suggested this" and code completion',
-        "Other/Indeterminate": "",
+        "Other/Indeterminate/Mention": "mentions AI but does not suggest AI contributed",
         "False Positive": "",
     },
 }
