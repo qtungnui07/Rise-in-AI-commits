@@ -39,4 +39,13 @@ with tempfile.TemporaryDirectory() as folder:
         assert run("q")[0]["AI_task_type"] == "Enhancement"
         assert run("2 1", "q")[0]["AI_task_type"] == "Testing"
 
+    assert annotate.output_path("an") == Path(folder, "commit_annotations_an.csv")
+    # File có cột khác (vd. nhãn LLM) bị từ chối và giữ nguyên
+    annotate.OUTPUT.write_text("id,model\n1,m\n", encoding="utf-8")
+    try:
+        run("1 1", "q")
+        raise AssertionError("file with other columns was accepted")
+    except SystemExit:
+        assert annotate.OUTPUT.read_text(encoding="utf-8") == "id,model\n1,m\n"
+
 print("OK")

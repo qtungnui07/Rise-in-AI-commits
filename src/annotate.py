@@ -1,8 +1,9 @@
 """Gán nhãn thủ công cho các comment AI trong data/interim.
 
-Chạy: python src/annotate.py
+Chạy: python src/annotate.py [-a <tên>]
 Mỗi câu trả lời được lưu ngay; chạy lại script để làm tiếp.
 """
+import argparse
 import csv
 import os
 import pydoc
@@ -53,11 +54,19 @@ def load_items():
     return items
 
 
+def output_path(annotator):
+    return OUTPUT.with_name(f"commit_annotations_{annotator}.csv")
+
+
 def load_done():
     if not OUTPUT.exists():
         return {}
     with OUTPUT.open(encoding="utf-8-sig", newline="") as f:
-        return {row["id"]: row for row in csv.DictReader(f)}
+        reader = csv.DictReader(f)
+        # Vd. "-a llm" trỏ tới file nhãn LLM, không phải file do script này tạo
+        if reader.fieldnames != FIELDS:
+            sys.exit(f"{OUTPUT} has different columns, so it was not made by this script. Use another name.")
+        return {row["id"]: row for row in reader}
 
 
 def save(done):
@@ -119,7 +128,7 @@ def show(item, previous, n_done, n_items):
 
 
 def main():
-    items, done = load_items(), load_done()
+    done, items = load_done(), load_items()
     index = {item["id"]: i for i, item in enumerate(items)}
     outdated = sum(not has_current_labels(row) for row in done.values())
     if outdated:
@@ -159,6 +168,9 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-a", "--annotator", metavar="NAME", type=output_path, default="manual", help="save to commit_annotations_<NAME>.csv (default: %(default)s)")
+    OUTPUT = parser.parse_args().annotator
     sys.stdout.reconfigure(errors="replace")  # console Windows không in được mọi ký tự
     try:
         main()
