@@ -6,3 +6,4 @@
 /data/interim/*
 !/data/interim/.gitkeep
 !/data/interim/latest_standardized_data.csv
+__pycache__/

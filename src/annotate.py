@@ -143,7 +143,7 @@ def main():
         item = items[current]
         show(item, done.get(item["id"]), len(done), len(items))
         while True:
-            text = input("<task> <contribution> [note] | s skip | b back | f full code | q quit: ").strip()
+            text = input("<task> <contribution> [note] | s skip | b back | jump <position/latest> | f full code | q quit: ").strip()
             if text == "q":
                 return
             if text == "f":
@@ -154,6 +154,14 @@ def main():
             elif text == "s":
                 history.append(current)
                 current = next_todo(current + 1)
+                break
+            elif text == "jump latest":  # mục chưa gán nhãn đầu tiên sau mục đã gán nhãn xa nhất
+                history.append(current)
+                current = next_todo(max((index.get(id_, -1) for id_ in done), default=-1) + 1)
+                break
+            elif (jump := re.fullmatch(r"jump\s+([0-9]+)", text)) and 1 <= int(jump[1]) <= len(items):
+                history.append(current)
+                current = int(jump[1]) - 1
                 break
             elif answer := parse_answer(text):
                 row = {**item, **answer, "annotated_at": datetime.now().isoformat(timespec="seconds")}

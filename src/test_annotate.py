@@ -39,6 +39,13 @@ with tempfile.TemporaryDirectory() as folder:
         assert run("q")[0]["AI_task_type"] == "Enhancement"
         assert run("2 1", "q")[0]["AI_task_type"] == "Testing"
 
+    # jump: vị trí sai bị từ chối; latest bỏ qua mục 1 chưa gán nhãn; mục đã lưu được ghi đè; b quay lại chỗ cũ
+    annotate.OUTPUT = Path(folder, "jump.csv")
+    rows = run("jump", "jump 0", "jump 4", "jump x", "jump 2", "1 1", "jump 1", "jump latest", "3 3")
+    assert [r["id"] for r in rows] == [items[1]["id"], items[2]["id"]]
+    assert run("jump 2", "2 1")[0]["AI_task_type"] == "Enhancement"
+    assert run("jump 2", "b", "1 1")[-1]["id"] == items[0]["id"]
+
     assert annotate.output_path("an") == Path(folder, "commit_annotations_an.csv")
     # File có cột khác (vd. nhãn LLM) bị từ chối và giữ nguyên
     annotate.OUTPUT.write_text("id,model\n1,m\n", encoding="utf-8")
