@@ -3,3 +3,8 @@
 ### Code cho AI (AI tool, API call), không có dấu hiệu AI Code
 -> Để là FP
 
+### Doc, prompt và data do AI tạo
+-> Để contribution là support. 
+
+### "AI suggested this"
+-> Để support.
